@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weiß Immobilien Service</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    /* RESET */
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: 'Oswald', sans-serif;
+        background: #f5f7fb;
+    }
+
+    /* CONTAINER */
+    .container {
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 0 15px;
+    }
+
+    /* CARD */
+    .card {
+        background: #ffffff;
+        border-radius: 25px;
+        padding: 30px;
+        box-shadow: 0 15px 50px rgba(0,0,0,0.12);
+        transition: all 0.3s ease;
+    }
+
+    h2 {
+        font-size: 24px;
+        margin-top: 25px;
+    }
+
+    /* SERVICES */
+    .services {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 10px;
+    }
+
+    .service {
+        border: 2px solid #e4e7ec;
+        border-radius: 15px;
+        padding: 18px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        position: relative;
+        font-size: 18px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .service:hover {
+        border-color: #2a5298;
+        transform: translateY(-3px);
+    }
+
+    .service.active {
+        border-color: #2a5298;
+        background: #f0f5ff;
+    }
+
+    .service input {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        transform: scale(1.3);
+    }
+
+    .price {
+        font-size: 14px;
+        color: #666;
+        margin-top: 6px;
+    }
+
+    /* INPUT & BUTTON */
+    input, button {
+        width: 100%;
+        padding: 14px;
+        margin-top: 15px;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+    }
+
+    button {
+        background: #2a5298;
+        color: white;
+        border: none;
+        font-size: 18px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    button:hover {
+        background: #1d3f7a;
+    }
+
+    /* RESULT & ERROR */
+    .result {
+        margin-top: 20px;
+        font-size: 24px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .error {
+        color: red;
+        margin-top: 12px;
+        text-align: center;
+        font-size: 16px;
+    }
+
+    /* MOBILE */
+    @media(max-width: 700px){
+        .services {
+            grid-template-columns: 1fr;
+        }
+
+        .card {
+            padding: 20px;
+        }
+
+        .container {
+            margin: 20px auto;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+        <h2>📋 Service wählen</h2>
+        <div class="services">
+            <div class="service" data-price="0.12"><strong>🌱 Rasenmähen</strong><div class="price">0,12 €/m²</div></div>
+            <div class="service" data-price="5"><strong>🌿 Unkraut entfernen</strong><div class="price">5 €/m²</div></div>
+            <div class="service" data-price="10"><strong>✂️ Heckenschnitt</strong><div class="price">10 €/m</div></div>
+            <div class="service" data-price="3"><strong>🍂 Laub entfernen</strong><div class="price">3 €/m²</div></div>
+            <div class="service" data-price="100"><strong>🚧 Zaunbau</strong><div class="price">100 €/m</div></div>
+            <div class="service" data-price="500"><strong>💧 Teichbau</strong><div class="price">500 €/m²</div></div>
+            <div class="service" data-price="50"><strong>🪨 Steine verlegen</strong><div class="price">50 €/m²</div></div>
+            <div class="service" data-price="150"><strong>🏡 Terrassenbau</strong><div class="price">150 €/m²</div></div>
+        </div>
+
+        <h2>📐 Fläche / Länge</h2>
+        <input type="number" id="menge" placeholder="z.B. 100">
+
+        <h2>📍 PLZ eingeben</h2>
+        <input type="number" id="plz" placeholder="z.B. 60311">
+
+        <button id="berechnenBtn">Preis berechnen</button>
+
+        <div class="error" id="error"></div>
+        <div class="result" id="result"></div>
+    </div>
+
+</div>
+
+<script>
+const basePLZ = 61449;
+
+document.querySelector(".services").addEventListener("click", (e) => {
+    const box = e.target.closest(".service");
+    if (!box) return;
+
+    box.classList.toggle("active");
+
+    if (!box.querySelector("input")) {
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = box.classList.contains("active");
+        box.appendChild(checkbox);
+    } else {
+        const checkbox = box.querySelector("input");
+        checkbox.checked = box.classList.contains("active");
+    }
+});
+
+function berechneKM(plz) {
+    return Math.abs(plz - basePLZ) * 0.12;
+}
+
+function berechnen() {
+    const menge = parseFloat(document.getElementById("menge").value);
+    const plz = parseInt(document.getElementById("plz").value);
+    const services = document.querySelectorAll(".service.active");
+
+    const errorDiv = document.getElementById("error");
+    const resultDiv = document.getElementById("result");
+
+    errorDiv.textContent = "";
+    resultDiv.textContent = "";
+
+    if (!menge || menge <= 0) {
+        errorDiv.textContent = "⚠️ Bitte Fläche/Länge eingeben";
+        return;
+    }
+    if (!plz || plz < 1000) {
+        errorDiv.textContent = "⚠️ Bitte gültige PLZ eingeben";
+        return;
+    }
+    if (services.length === 0) {
+        errorDiv.textContent = "⚠️ Bitte mindestens einen Service wählen";
+        return;
+    }
+
+    let gesamt = 0;
+    services.forEach(s => {
+        const preis = parseFloat(s.dataset.price);
+        gesamt += preis * menge;
+    });
+
+    const km = berechneKM(plz);
+
+    const grundPauschale = 20;
+    const kmPreis = 0.65;
+    const fahrtkosten = grundPauschale + (km * kmPreis * 2);
+
+    let total = gesamt + fahrtkosten;
+
+    if (total < 50) total = 50;
+
+    resultDiv.innerHTML =
+        `📍 Entfernung: ${km.toFixed(1)} km<br>
+         🚗 Fahrtkosten: ${fahrtkosten.toFixed(2)} €<br>
+         💰 Gesamtpreis: ${total.toFixed(2)} €`;
+}
+
+document.getElementById("berechnenBtn").addEventListener("click", berechnen);
+</script>
+
+</body>
+</html>
